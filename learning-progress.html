@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>學習進度追蹤</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+      background: #f5f5f5;
+      color: #333;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 48px 16px;
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+      padding: 40px;
+      width: 100%;
+      max-width: 520px;
+    }
+
+    .header {
+      margin-bottom: 32px;
+    }
+
+    .date {
+      font-size: 13px;
+      color: #999;
+      margin-bottom: 6px;
+    }
+
+    h1 {
+      font-size: 22px;
+      font-weight: 700;
+      color: #111;
+    }
+
+    .progress-bar-wrap {
+      background: #eee;
+      border-radius: 99px;
+      height: 6px;
+      margin-top: 16px;
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      height: 100%;
+      border-radius: 99px;
+      background: #4f46e5;
+      transition: width 0.3s ease;
+    }
+
+    .progress-label {
+      font-size: 13px;
+      color: #777;
+      margin-top: 8px;
+    }
+
+    .topic-list {
+      list-style: none;
+      margin-top: 8px;
+    }
+
+    .topic-item {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 16px 0;
+      border-bottom: 1px solid #f0f0f0;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+
+    .topic-item:last-child {
+      border-bottom: none;
+    }
+
+    .topic-item:hover {
+      opacity: 0.75;
+    }
+
+    .topic-item input[type="checkbox"] {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 20px;
+      height: 20px;
+      border: 2px solid #ccc;
+      border-radius: 6px;
+      flex-shrink: 0;
+      cursor: pointer;
+      transition: background 0.2s, border-color 0.2s;
+      position: relative;
+    }
+
+    .topic-item input[type="checkbox"]:checked {
+      background: #4f46e5;
+      border-color: #4f46e5;
+    }
+
+    .topic-item input[type="checkbox"]:checked::after {
+      content: "";
+      position: absolute;
+      left: 4px;
+      top: 1px;
+      width: 6px;
+      height: 10px;
+      border: 2px solid #fff;
+      border-top: none;
+      border-left: none;
+      transform: rotate(45deg);
+    }
+
+    .topic-label {
+      font-size: 15px;
+      color: #222;
+      transition: color 0.2s, text-decoration 0.2s;
+      user-select: none;
+    }
+
+    .topic-item.done .topic-label {
+      color: #aaa;
+      text-decoration: line-through;
+    }
+
+    .number {
+      font-size: 12px;
+      color: #bbb;
+      font-weight: 600;
+      width: 18px;
+      flex-shrink: 0;
+      text-align: right;
+    }
+
+    .footer {
+      margin-top: 28px;
+      font-size: 13px;
+      color: #bbb;
+      text-align: center;
+    }
+
+    .all-done {
+      display: none;
+      text-align: center;
+      margin-top: 24px;
+      padding: 14px;
+      background: #f0fdf4;
+      border-radius: 8px;
+      color: #16a34a;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .all-done.visible {
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="header">
+      <div class="date" id="today-date"></div>
+      <h1>Claude Code 學習進度</h1>
+      <div class="progress-bar-wrap">
+        <div class="progress-bar" id="progress-bar" style="width: 0%"></div>
+      </div>
+      <div class="progress-label" id="progress-label">已完成 0 / 5 個主題</div>
+    </div>
+
+    <ul class="topic-list" id="topic-list">
+      <li class="topic-item" onclick="toggle(0)">
+        <span class="number">1</span>
+        <input type="checkbox" id="t0">
+        <label class="topic-label" for="t0">CLAUDE.md 設定</label>
+      </li>
+      <li class="topic-item" onclick="toggle(1)">
+        <span class="number">2</span>
+        <input type="checkbox" id="t1">
+        <label class="topic-label" for="t1">黃金五指 Prompt 框架</label>
+      </li>
+      <li class="topic-item" onclick="toggle(2)">
+        <span class="number">3</span>
+        <input type="checkbox" id="t2">
+        <label class="topic-label" for="t2">Code 模式權限介紹</label>
+      </li>
+      <li class="topic-item" onclick="toggle(3)">
+        <span class="number">4</span>
+        <input type="checkbox" id="t3">
+        <label class="topic-label" for="t3">網頁版 vs 終端機 Claude Code 差異</label>
+      </li>
+      <li class="topic-item" onclick="toggle(4)">
+        <span class="number">5</span>
+        <input type="checkbox" id="t4">
+        <label class="topic-label" for="t4">GitHub Repo 連接方式</label>
+      </li>
+    </ul>
+
+    <div class="all-done" id="all-done">
+      全部完成！今天學得很充實
+    </div>
+
+    <div class="footer">勾選主題以追蹤學習狀態，進度自動儲存</div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'claude-learning-progress';
+    const total = 5;
+
+    function loadState() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveState(checked) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(checked));
+    }
+
+    function updateUI(checked) {
+      const items = document.querySelectorAll('.topic-item');
+      items.forEach((item, i) => {
+        const cb = document.getElementById('t' + i);
+        cb.checked = checked.includes(i);
+        item.classList.toggle('done', checked.includes(i));
+      });
+
+      const count = checked.length;
+      const pct = Math.round((count / total) * 100);
+      document.getElementById('progress-bar').style.width = pct + '%';
+      document.getElementById('progress-label').textContent = `已完成 ${count} / ${total} 個主題`;
+      document.getElementById('all-done').classList.toggle('visible', count === total);
+    }
+
+    function toggle(index) {
+      const checked = loadState();
+      const pos = checked.indexOf(index);
+      if (pos === -1) {
+        checked.push(index);
+      } else {
+        checked.splice(pos, 1);
+      }
+      saveState(checked);
+      updateUI(checked);
+    }
+
+    function setDate() {
+      const d = new Date();
+      const fmt = d.toLocaleDateString('zh-TW', { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' });
+      document.getElementById('today-date').textContent = fmt;
+    }
+
+    setDate();
+    updateUI(loadState());
+  </script>
+</body>
+</html>
